@@ -1,4 +1,4 @@
-# algoritmo-grover
+# Algoritmo Grover
 
 Atividade exploratória: investigando o algoritmo de Grover, da disciplina ECT3623 - Introdução à Informação Quântica.
 
@@ -7,7 +7,7 @@ O algoritmo de Grover procura uma resposta em meio a muitas opções sem ordem, 
 ## Arquivos
 
 - `docs/roteiro_grover.pdf`: o roteiro da atividade.
-- `notebooks/aula_grover.ipynb`: o notebook da aula (autor: Diogo Duarte), com as respostas da atividade.
+- `notebooks/aula_grover.ipynb`: o notebook da aula, com as respostas da atividade.
 
 No notebook, as respostas ficam antes da seção "5. Aplicação".
 
