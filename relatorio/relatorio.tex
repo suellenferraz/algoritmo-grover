@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Atividade exploratória: investigando o algoritmo de Grover\\[0.5em]
+\large ECT3623 -- Introdução à Informação Quântica}
+\author{Suellen Rayssa Barbosa Ferraz}
+\date{10 de dezembro de 2026}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\begin{document}
+\maketitle
+
+\section{Introdução}
+
+O algoritmo de Grover procura uma resposta em meio a muitas opções sem ordem.
+Nesta atividade, simulamos o algoritmo com a biblioteca PennyLane para observar
+três coisas: o que muda quando aumentamos o número de qubits, quantas iterações
+devemos fazer e o que acontece quando há ruído. 
+
+\section{Parte 1: o tamanho do espaço de busca}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccccc}
+\hline
+Qubits & Estados possíveis & Alvo & Iterações ótimas & Probabilidade de sucesso \\
+\hline
+2 & 4  & 10    & 1 & 100,00\% \\
+3 & 8  & 101   & 2 & 94,53\% \\
+4 & 16 & 1011  & 3 & 96,13\% \\
+5 & 32 & 10110 & 4 & 99,92\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{a) Como o número de estados cresce com o número de qubits?}\\
+Ele dobra a cada qubit a mais: 4, 8, 16, 32. A conta é $N = 2^n$.
+
+\textbf{b) Como cresce o número de iterações?}\\
+Cresce bem mais devagar que o número de estados. Ele acompanha a raiz quadrada
+de $N$: se os estados ficam 4 vezes maiores, as iterações só dobram,
+aproximadamente.
+
+\textbf{c) Por que dizemos que Grover tem uma aceleração quadrática?}\\
+Um computador comum testa uma opção de cada vez, então precisa de um número de
+tentativas parecido com $N$. O Grover precisa de algo parecido com $\sqrt{N}$.
+Por exemplo, para 1 milhão de opções, são cerca de 500 mil tentativas em média
+contra cerca de 800 iterações.
+
+\section{Parte 2: o número de iterações importa}
+
+Usamos 3 qubits e o alvo 101. No gráfico, a linha é a teoria e os pontos são a
+simulação.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{grafico_iteracoes.png}
+\caption{Probabilidade de medir o alvo em função do número de iterações.}
+\end{figure}
+
+O primeiro máximo ocorre em $k = 2$, igual ao número ótimo calculado pela teoria.
+
+\textbf{a) A chance de achar a solução sempre aumenta com mais iterações?}\\
+Não. Ela sobe até $k = 2$, quase zera em $k = 4$ e depois sobe de novo.
+
+\textbf{b) O que acontece se passarmos do número ótimo?}\\
+A chance de acertar cai. Em $k = 4$ ela é de só 1,2\%, pior do que não fazer
+nada (12,5\%).
+
+\textbf{c) Por que existe um número ótimo de iterações?}\\
+Cada iteração é como um giro de tamanho fixo na direção da resposta. Com poucos
+giros, ainda não chegamos lá. Com giros demais, passamos do ponto. A fórmula
+abaixo mostra isso:
+\[
+P(k) = \sin^2[(2k+1)\theta], \qquad \sin\theta = \frac{1}{\sqrt{N}}.
+\]
+A chance é máxima quando o ângulo $(2k+1)\theta$ chega perto de $90^\circ$. Com 3
+qubits, $\theta$ é cerca de $20{,}7^\circ$, e $k = 2$ dá $103{,}5^\circ$, o valor mais próximo
+antes de o ciclo recomeçar. Em $k = 6$ a chance volta a ser alta (99,98\%), mas custa o triplo do trabalho,
+por isso ficamos com $k = 2$.
+
+\section{Parte 3: Grover com ruído}
+
+Computadores quânticos de verdade cometem erros. Para imitar isso, usamos o
+simulador \texttt{default.mixed} e, ao fim de cada iteração, aplicamos um pouco
+de ruído (despolarização) em cada qubit. O número $p$ diz o quanto de ruído.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\hline
+$p$ (ruído) & 0 & 0,001 & 0,01 & 0,05 & 0,1 \\
+\hline
+Chance de acertar & 94,5\% & 94,1\% & 90,7\% & 76,7\% & 62,3\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{a) Como a chance de achar o alvo muda quando o ruído aumenta?}\\
+Ela diminui. Quanto mais ruído, menor a chance de acertar.
+
+\textbf{b) A partir de quanto ruído o resultado piora bastante?}\\
+Até $p = 0{,}01$ a queda é pequena (menos de 4 pontos). Em $p = 0{,}05$ já é
+grande: cai cerca de 18 pontos.
+
+\textbf{c) Qual a diferença entre o circuito ideal e o com ruído?}\\
+O ideal acerta 94,5\% das vezes. Com ruído, acerta menos: com $p = 0{,}1$, só
+62,3\%.
+
+\subsection{Ruído e número de iterações}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{grafico_ruido.png}
+\caption{Circuito ideal e circuito com ruído ($p = 0{,}01$).}
+\end{figure}
+
+\textbf{a) O número ótimo de iterações muda com ruído?}\\
+Neste teste, não: continua sendo $k = 2$ (90,7\%).
+
+\textbf{b) Fazer mais iterações ainda ajuda?}\\
+Não. Cada iteração a mais acrescenta mais ruído. Em $k = 6$, o circuito ideal
+chega a 99,98\%, mas com ruído fica em 87,5\%, abaixo do $k = 2$.
+
+\textbf{c) Por que o ruído atrapalha?}\\
+O Grover aumenta a chance do alvo aos poucos, e isso depende de os estados se
+combinarem do jeito certo. O ruído bagunça essa combinação, e os erros vão se
+acumulando a cada iteração.
+
+\section{Conclusão}
+
+O algoritmo de Grover serve para procurar uma resposta em meio a muitas opções
+sem ordem. Sua principal vantagem é precisar de muito menos tentativas que um
+computador comum: algo perto da raiz quadrada do número de opções. Mas fazer
+mais iterações nem sempre é melhor. Cada uma aumenta a chance da resposta certa
+só até certo ponto. É como girar em direção à resposta: com giros demais,
+passamos do ponto e a chance começa a cair. Com 3 qubits, o melhor
+foi fazer 2 iterações, com 94,5\% de acerto. Quando colocamos ruído, o algoritmo
+passou a errar mais. Com pouco ruído a queda foi pequena, mas com o ruído mais
+forte testado o acerto caiu para 62,3\%. Isso acontece porque os erros se
+acumulam a cada iteração. Esses testes mostram que não basta ter um bom
+algoritmo: também é preciso construir computadores quânticos com poucos erros.
+Quanto mais longo o cálculo, mais isso importa, por isso controlar e corrigir
+erros é um dos grandes desafios da área.
+
+\end{document}
